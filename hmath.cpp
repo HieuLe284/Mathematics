@@ -3,7 +3,7 @@
 #endif
 #include "hmath.h"
 
-namespace linearAlgebra {
+namespace linalg {
 
 #if defined(VECTOR_HMATH_DYNAMIC)
 namespace Vector {
@@ -13,12 +13,12 @@ Vector<0>::Vector(const std::vector<double> &vals) : v(vals) {}
 Vector<0>::Vector(std::vector<double> &&vals) noexcept : v(std::move(vals)) {}
 
 double& Vector<0>::at(std::size_t i) {
-    if (i >= v.size()) throw std::out_of_range("Vector::at: out of range");
+    if (i >= v.size()) throw std::out_of_range("linalg::Vector::at: out of range");
     return v[i];
 }
 
 double Vector<0>::at(std::size_t i) const {
-    if (i >= v.size()) throw std::out_of_range("Vector::at: out of range");
+    if (i >= v.size()) throw std::out_of_range("linalg::Vector::at: out of range");
     return v[i];
 }
 
@@ -29,14 +29,14 @@ Vector<0> Vector<0>::operator-() const {
 }
 
 Vector<0> Vector<0>::operator+(const Vector<0> &o) const {
-    if (v.size() != o.v.size()) throw std::invalid_argument("Vector::operator+: dimension mismatch");
+    if (v.size() != o.v.size()) throw std::invalid_argument("linalg::Vector::operator+: dimension mismatch");
     Vector<0> r(v.size(), 0.0);
     std::transform(v.begin(), v.end(), o.v.begin(), r.v.begin(), std::plus<>{});
     return r;
 }
 
 Vector<0> Vector<0>::operator-(const Vector<0> &o) const {
-    if (v.size() != o.v.size()) throw std::invalid_argument("Vector::operator-: dimension mismatch");
+    if (v.size() != o.v.size()) throw std::invalid_argument("linalg::Vector::operator-: dimension mismatch");
     Vector<0> r(v.size(), 0.0);
     std::transform(v.begin(), v.end(), o.v.begin(), r.v.begin(), std::minus<>{});
     return r;
@@ -56,13 +56,13 @@ Vector<0> Vector<0>::operator/(double s) const {
 }
 
 Vector<0>& Vector<0>::operator+=(const Vector<0> &o) {
-    if (v.size() != o.v.size()) throw std::invalid_argument("Vector::operator+=: dimension mismatch");
+    if (v.size() != o.v.size()) throw std::invalid_argument("linalg::Vector::operator+=: dimension mismatch");
     std::transform(v.begin(), v.end(), o.v.begin(), v.begin(), std::plus<>{});
     return *this;
 }
 
 Vector<0>& Vector<0>::operator-=(const Vector<0> &o) {
-    if (v.size() != o.v.size()) throw std::invalid_argument("Vector::operator-=: dimension mismatch");
+    if (v.size() != o.v.size()) throw std::invalid_argument("linalg::Vector::operator-=: dimension mismatch");
     std::transform(v.begin(), v.end(), o.v.begin(), v.begin(), std::minus<>{});
     return *this;
 }
@@ -79,7 +79,7 @@ Vector<0>& Vector<0>::operator/=(double s) {
 }
 
 double Vector<0>::dot(const Vector<0> &o) const {
-    if (v.size() != o.v.size()) throw std::invalid_argument("Vector::dot: dimension mismatch");
+    if (v.size() != o.v.size()) throw std::invalid_argument("linalg::Vector::dot: dimension mismatch");
     return std::inner_product(v.begin(), v.end(), o.v.begin(), 0.0);
 }
 
@@ -222,7 +222,7 @@ Matrix<0, 0>::Matrix(std::initializer_list<std::initializer_list<double>> list) 
     cols = list.begin()->size();
     data.reserve(rows * cols);
     for (const auto &rowList : list) {
-        if (rowList.size() != cols) throw std::invalid_argument("Matrix: inconsistent column count");
+        if (rowList.size() != cols) throw std::invalid_argument("linalg::Matrix: inconsistent column count");
         data.insert(data.end(), rowList.begin(), rowList.end());
     }
 }
@@ -240,12 +240,12 @@ void Matrix<0, 0>::resize(std::size_t r, std::size_t c, double val) {
 }
 
 double& Matrix<0, 0>::at(std::size_t r, std::size_t c) {
-    if (r >= rows || c >= cols) throw std::out_of_range("Matrix::at: out of range");
+    if (r >= rows || c >= cols) throw std::out_of_range("linalg::Matrix::at: out of range");
     return data[r * cols + c];
 }
 
 double Matrix<0, 0>::at(std::size_t r, std::size_t c) const {
-    if (r >= rows || c >= cols) throw std::out_of_range("Matrix::at: out of range");
+    if (r >= rows || c >= cols) throw std::out_of_range("linalg::Matrix::at: out of range");
     return data[r * cols + c];
 }
 
@@ -256,14 +256,14 @@ Matrix<0, 0> Matrix<0, 0>::operator-() const {
 }
 
 Matrix<0, 0> Matrix<0, 0>::operator+(const Matrix<0, 0> &o) const {
-    if (rows != o.rows || cols != o.cols) throw std::invalid_argument("Matrix::operator+: dimension mismatch");
+    if (rows != o.rows || cols != o.cols) throw std::invalid_argument("linalg::Matrix::operator+: dimension mismatch");
     Matrix<0, 0> r(rows, cols, 0.0);
     std::transform(data.begin(), data.end(), o.data.begin(), r.data.begin(), std::plus<>{});
     return r;
 }
 
 Matrix<0, 0> Matrix<0, 0>::operator-(const Matrix<0, 0> &o) const {
-    if (rows != o.rows || cols != o.cols) throw std::invalid_argument("Matrix::operator-: dimension mismatch");
+    if (rows != o.rows || cols != o.cols) throw std::invalid_argument("linalg::Matrix::operator-: dimension mismatch");
     Matrix<0, 0> r(rows, cols, 0.0);
     std::transform(data.begin(), data.end(), o.data.begin(), r.data.begin(), std::minus<>{});
     return r;
@@ -282,16 +282,16 @@ Matrix<0, 0> Matrix<0, 0>::operator/(double s) const {
     return r;
 }
 
-::linearAlgebra::Vector::Vector<0> Matrix<0, 0>::operator*(const ::linearAlgebra::Vector::Vector<0> &v) const {
-    if (cols != v.size()) throw std::invalid_argument("Matrix::operator*: dimension mismatch");
-    ::linearAlgebra::Vector::Vector<0> res(rows, 0.0);
+::linalg::Vector::Vector<0> Matrix<0, 0>::operator*(const ::linalg::Vector::Vector<0> &v) const {
+    if (cols != v.size()) throw std::invalid_argument("linalg::Matrix::operator*: dimension mismatch");
+    ::linalg::Vector::Vector<0> res(rows, 0.0);
     for (std::size_t i = 0; i < rows; ++i)
         res.v[i] = std::inner_product(data.begin() + i * cols, data.begin() + (i + 1) * cols, v.v.begin(), 0.0);
     return res;
 }
 
 Matrix<0, 0> Matrix<0, 0>::operator*(const Matrix<0, 0> &o) const {
-    if (cols != o.rows) throw std::invalid_argument("Matrix::operator*: dimension mismatch");
+    if (cols != o.rows) throw std::invalid_argument("linalg::Matrix::operator*: dimension mismatch");
     Matrix<0, 0> res(rows, o.cols, 0.0);
     for (std::size_t i = 0; i < rows; ++i)
         for (std::size_t k = 0; k < cols; ++k) {
@@ -302,13 +302,13 @@ Matrix<0, 0> Matrix<0, 0>::operator*(const Matrix<0, 0> &o) const {
 }
 
 Matrix<0, 0>& Matrix<0, 0>::operator+=(const Matrix<0, 0> &o) {
-    if (rows != o.rows || cols != o.cols) throw std::invalid_argument("Matrix::operator+=: dimension mismatch");
+    if (rows != o.rows || cols != o.cols) throw std::invalid_argument("linalg::Matrix::operator+=: dimension mismatch");
     std::transform(data.begin(), data.end(), o.data.begin(), data.begin(), std::plus<>{});
     return *this;
 }
 
 Matrix<0, 0>& Matrix<0, 0>::operator-=(const Matrix<0, 0> &o) {
-    if (rows != o.rows || cols != o.cols) throw std::invalid_argument("Matrix::operator-=: dimension mismatch");
+    if (rows != o.rows || cols != o.cols) throw std::invalid_argument("linalg::Matrix::operator-=: dimension mismatch");
     std::transform(data.begin(), data.end(), o.data.begin(), data.begin(), std::minus<>{});
     return *this;
 }
@@ -325,7 +325,7 @@ Matrix<0, 0>& Matrix<0, 0>::operator/=(double s) {
 }
 
 double Matrix<0, 0>::trace() const {
-    if (rows != cols) throw std::invalid_argument("Matrix::trace: matrix must be square");
+    if (rows != cols) throw std::invalid_argument("linalg::Matrix::trace: matrix must be square");
     double sum = 0.0;
     for (std::size_t i = 0; i < rows; ++i) sum += data[i * cols + i];
     return sum;
@@ -377,14 +377,14 @@ Matrix<0, 0> Matrix<0, 0>::diag(const std::vector<double> &d) {
 }
 
 Matrix<0, 0> Matrix<0, 0>::diag(std::initializer_list<double> d) { return diag(std::vector<double>(d)); }
-Matrix<0, 0> Matrix<0, 0>::diag(const ::linearAlgebra::Vector::Vector<0> &d) { return diag(d.v); }
+Matrix<0, 0> Matrix<0, 0>::diag(const ::linalg::Vector::Vector<0> &d) { return diag(d.v); }
 
 double MatrixOps::trace(const matrix_mxn &M) const { return M.trace(); }
 matrix_mxn MatrixOps::inverse(const matrix_mxn &M) const { return M.inverse(); }
 double MatrixOps::determinant(const matrix_mxn &M) const { return M.determinant(); }
 
 double MatrixOps::logDet2PiS(const matrix_mxn &S) const {
-    if (S.empty() || !S.isSquare()) throw std::invalid_argument("MatrixOps::logDet2PiS: matrix must be square and non-empty");
+    if (S.empty() || !S.isSquare()) throw std::invalid_argument("linalg::Matrix::MatrixOps::logDet2PiS: matrix must be square and non-empty");
     double detS = S.determinant();
     if (!std::isfinite(detS) || detS <= 0.0) detS = 1e-12;
     return static_cast<double>(S.rowCount()) * std::log(2 * M_PI) + std::log(detS);
@@ -393,109 +393,43 @@ double MatrixOps::logDet2PiS(const matrix_mxn &S) const {
 
 } // namespace Matrix
 
-} // namespace linearAlgebra
-
 #if defined(VECTOR_HMATH_DYNAMIC)
-namespace mathEngine {
-
-bool MathEngine::solve(const ::linearAlgebra::Matrix::matrix_mxn &A,
-                       const ::linearAlgebra::Vector::vector_m &b,
-                       ::linearAlgebra::Vector::vector_m &x) {
+bool solve(const ::linalg::Matrix::matrix_mxn &A,
+           const ::linalg::Vector::vector_m &b,
+           ::linalg::Vector::vector_m &x) {
     if (A.empty() || !A.isSquare() || b.size() != A.rowCount()) return false;
     auto mat = A.data;
     auto rhs = b.v;
-    ::linearAlgebra::Vector::vector_m sol(A.rowCount(), 0.0);
-    if (!::linearAlgebra::Matrix::Gauss::Solve(mat.data(), rhs.data(), sol.v.data(), A.rowCount())) return false;
+    ::linalg::Vector::vector_m sol(A.rowCount(), 0.0);
+    if (!::linalg::Matrix::Gauss::Solve(mat.data(), rhs.data(), sol.v.data(), A.rowCount())) return false;
     x = std::move(sol);
     return true;
 }
-
-} // namespace mathEngine
 #endif // VECTOR_HMATH_DYNAMIC
 
-namespace Probability {
+} // namespace linalg
+
+namespace probability {
 
 #if defined(VECTOR_HMATH_DYNAMIC)
-Gaussian::Gaussian(const ::linearAlgebra::Matrix::MatrixOps &ops) : m_ops(ops) {}
+Gaussian::Gaussian(const ::linalg::Matrix::MatrixOps &ops) : m_ops(ops) {}
 
-double Gaussian::Mahalanobis(const ::linearAlgebra::Vector::vector_m &nu,
-                             const ::linearAlgebra::Matrix::matrix_mxn &S) const {
+double Gaussian::Mahalanobis(const ::linalg::Vector::vector_m &nu,
+                             const ::linalg::Matrix::matrix_mxn &S) const {
     const std::size_t m = nu.size();
     if (m == 0 || S.rowCount() != m || S.colCount() != m)
-        throw std::invalid_argument("Gaussian::Mahalanobis: dimension mismatch between nu and S");
-    ::linearAlgebra::Vector::vector_m temp;
-    return ::mathEngine::MathEngine::solve(S, nu, temp)
+        throw std::invalid_argument("probability::Gaussian::Mahalanobis: dimension mismatch between nu and S");
+    ::linalg::Vector::vector_m temp;
+    return ::linalg::solve(S, nu, temp)
                ? nu.dot(temp)
                : std::numeric_limits<double>::infinity();
 }
 
-::linearAlgebra::Matrix::matrix_mxn Gaussian::kalmanGain(const ::linearAlgebra::Matrix::matrix_mxn &P,
-                                                          const ::linearAlgebra::Matrix::matrix_mxn &H,
-                                                          const ::linearAlgebra::Matrix::matrix_mxn &S)
-{
-    if (P.empty() || !P.isSquare() || H.empty() || S.empty() || !S.isSquare()
-        || H.colCount() != P.rowCount() || H.rowCount() != S.rowCount())
-        {
-            throw std::invalid_argument("Gaussian::kalmanGain:: dimension mismatch");
-        }
-    return P * H.transpose() * S.inverse();
-}
-
-std::pair<::linearAlgebra::Vector::vector_m, ::linearAlgebra::Matrix::matrix_mxn>
-Gaussian::covarianceIntersection(const std::vector<double>                                 &omegas,
-                                 const std::vector<::linearAlgebra::Vector::vector_m>      &xs,
-                                 const std::vector<::linearAlgebra::Matrix::matrix_mxn>    &Ps) {
-    const std::size_t n = omegas.size();
-    if (n == 0 || xs.size() != n || Ps.size() != n) {
-        throw std::invalid_argument("Gaussian::covarianceIntersection: input list size mismatch");
-    }
-    const std::size_t m = xs[0].size();
-    if (m == 0) {
-        throw std::invalid_argument("Gaussian::covarianceIntersection: empty state vector");
-    }
-    for (std::size_t i = 0; i < n; ++i) {
-        if (xs[i].size() != m || Ps[i].rowCount() != m || Ps[i].colCount() != m) {
-            throw std::invalid_argument("Gaussian::covarianceIntersection: dimension mismatch");
-        }
-    }
-
-    auto fallback = [&]() {
-        ::linearAlgebra::Vector::vector_m x_fb = ::linearAlgebra::Vector::vector_m::zero(m);
-        ::linearAlgebra::Matrix::matrix_mxn P_fb = ::linearAlgebra::Matrix::matrix_mxn::zero(m, m);
-        for (std::size_t i = 0; i < n; ++i) {
-            x_fb += xs[i] * omegas[i];
-            P_fb += Ps[i] * omegas[i];
-        }
-        return std::make_pair(x_fb, P_fb);
-    };
-
-    ::linearAlgebra::Matrix::matrix_mxn P_fused_inv = ::linearAlgebra::Matrix::matrix_mxn::zero(m, m);
-    ::linearAlgebra::Vector::vector_m info_sum = ::linearAlgebra::Vector::vector_m::zero(m);
-
-    for (std::size_t i = 0; i < n; ++i) {
-        ::linearAlgebra::Matrix::matrix_mxn P_i_inv = Ps[i].inverse();
-        if (P_i_inv.determinant() == 0.0) {
-            return fallback();
-        }
-        P_fused_inv += P_i_inv * omegas[i];
-        info_sum += (P_i_inv * xs[i]) * omegas[i];
-    }
-
-    ::linearAlgebra::Matrix::matrix_mxn P_fused = P_fused_inv.inverse();
-    if (P_fused.determinant() == 0.0) {
-        return fallback();
-    }
-
-    ::linearAlgebra::Vector::vector_m x_fused = P_fused * info_sum;
-    P_fused = (P_fused + P_fused.transpose()) * 0.5;
-    return {x_fused, P_fused};
-}
-
-double Gaussian::compute(const ::linearAlgebra::Vector::vector_m &nu,
-                         const ::linearAlgebra::Matrix::matrix_mxn &S) const {
+double Gaussian::compute(const ::linalg::Vector::vector_m &nu,
+                         const ::linalg::Matrix::matrix_mxn &S) const {
     const std::size_t m = nu.size();
     if (m == 0 || S.rowCount() != m || S.colCount() != m)
-        throw std::invalid_argument("Gaussian::compute: dimension mismatch between nu and S");
+        throw std::invalid_argument("probability::Gaussian::compute: dimension mismatch between nu and S");
     const double detS = m_ops.determinant(S);
     if (!std::isfinite(detS) || detS <= 0.0) return 0.0;
     const double d2 = Mahalanobis(nu, S);
@@ -504,15 +438,87 @@ double Gaussian::compute(const ::linearAlgebra::Vector::vector_m &nu,
     return std::isfinite(logPdf) ? std::exp(logPdf) : 0.0;
 }
 
-double Gaussian::logLikelihood(const ::linearAlgebra::Vector::vector_m &nu,
-                               const ::linearAlgebra::Matrix::matrix_mxn &S) const {
+double Gaussian::logLikelihood(const ::linalg::Vector::vector_m &nu,
+                               const ::linalg::Matrix::matrix_mxn &S) const {
     const std::size_t m = nu.size();
     if (m == 0 || S.rowCount() != m || S.colCount() != m)
-        throw std::invalid_argument("Gaussian::logLikelihood: dimension mismatch between nu and S");
+        throw std::invalid_argument("probability::Gaussian::logLikelihood: dimension mismatch between nu and S");
     const double d2 = Mahalanobis(nu, S);
     return std::isfinite(d2) ? (-0.5 * d2 - 0.5 * m_ops.logDet2PiS(S)) : -std::numeric_limits<double>::infinity();
 }
 #endif // VECTOR_HMATH_DYNAMIC
+
+} // namespace probability
+
+namespace estimation {
+
+#if defined(VECTOR_HMATH_DYNAMIC)
+::linalg::Matrix::matrix_mxn kalmanGain(const ::linalg::Matrix::matrix_mxn &P,
+                                        const ::linalg::Matrix::matrix_mxn &H,
+                                        const ::linalg::Matrix::matrix_mxn &S)
+{
+    if (P.empty() || !P.isSquare() || H.empty() || S.empty() || !S.isSquare()
+        || H.colCount() != P.rowCount() || H.rowCount() != S.rowCount())
+    {
+        throw std::invalid_argument("estimation::kalmanGain: dimension mismatch");
+    }
+    return P * H.transpose() * S.inverse();
+}
+
+std::pair<::linalg::Vector::vector_m, ::linalg::Matrix::matrix_mxn>
+covarianceIntersection(const std::vector<double>                        &omegas,
+                       const std::vector<::linalg::Vector::vector_m>    &xs,
+                       const std::vector<::linalg::Matrix::matrix_mxn>  &Ps) {
+    const std::size_t n = omegas.size();
+    if (n == 0 || xs.size() != n || Ps.size() != n) {
+        throw std::invalid_argument("estimation::covarianceIntersection: input list size mismatch");
+    }
+    const std::size_t m = xs[0].size();
+    if (m == 0) {
+        throw std::invalid_argument("estimation::covarianceIntersection: empty state vector");
+    }
+    for (std::size_t i = 0; i < n; ++i) {
+        if (xs[i].size() != m || Ps[i].rowCount() != m || Ps[i].colCount() != m) {
+            throw std::invalid_argument("estimation::covarianceIntersection: dimension mismatch");
+        }
+    }
+
+    auto fallback = [&]() {
+        ::linalg::Vector::vector_m x_fb = ::linalg::Vector::vector_m::zero(m);
+        ::linalg::Matrix::matrix_mxn P_fb = ::linalg::Matrix::matrix_mxn::zero(m, m);
+        for (std::size_t i = 0; i < n; ++i) {
+            x_fb += xs[i] * omegas[i];
+            P_fb += Ps[i] * omegas[i];
+        }
+        return std::make_pair(x_fb, P_fb);
+    };
+
+    ::linalg::Matrix::matrix_mxn P_fused_inv = ::linalg::Matrix::matrix_mxn::zero(m, m);
+    ::linalg::Vector::vector_m info_sum = ::linalg::Vector::vector_m::zero(m);
+
+    for (std::size_t i = 0; i < n; ++i) {
+        ::linalg::Matrix::matrix_mxn P_i_inv = Ps[i].inverse();
+        if (P_i_inv.determinant() == 0.0) {
+            return fallback();
+        }
+        P_fused_inv += P_i_inv * omegas[i];
+        info_sum += (P_i_inv * xs[i]) * omegas[i];
+    }
+
+    ::linalg::Matrix::matrix_mxn P_fused = P_fused_inv.inverse();
+    if (P_fused.determinant() == 0.0) {
+        return fallback();
+    }
+
+    ::linalg::Vector::vector_m x_fused = P_fused * info_sum;
+    P_fused = (P_fused + P_fused.transpose()) * 0.5;
+    return {x_fused, P_fused};
+}
+#endif // VECTOR_HMATH_DYNAMIC
+
+} // namespace estimation
+
+namespace optimization {
 
 std::vector<int> forwardAuction(const std::vector<std::vector<double>> &costMatrix,
                                 const AuctionConfig &config)
@@ -537,7 +543,7 @@ std::vector<int> forwardAuction(const std::vector<std::vector<double>> &costMatr
         return std::vector<int>(N, -1);
     }
 
-    const double C_max = ::calculus::maxFinite(costMatrix, config.costInf);
+    const double C_max = ::series::maxFinite(costMatrix, config.costInf);
     if (!std::isfinite(C_max)) {
         return std::vector<int>(N, -1);
     }
@@ -611,4 +617,4 @@ std::vector<int> forwardAuction(const std::vector<std::vector<double>> &costMatr
     return trackAssigned;
 }
 
-} // namespace Probability
+} // namespace optimization
