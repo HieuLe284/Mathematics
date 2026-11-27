@@ -1,50 +1,6 @@
 # Thư viện Toán học C++17 — `hmath`
 
-`hmath` là thư viện toán học và đại số tuyến tính viết bằng **C++17**, gồm hai tệp duy nhất ([`hmath.h`](hmath.h) và [`hmath.cpp`](hmath.cpp)), **không phụ thuộc thư viện ngoài** (chỉ sử dụng 18 header chuẩn của STL). Thư viện hỗ trợ đồng thời container kích thước cố định tại thời điểm biên dịch (`[Tĩnh]`, cấp phát trên stack qua `std::array`) và kích thước động tại thời điểm chạy (`[Động]`, cấp phát trên heap qua `std::vector`), phục vụ các bài toán đại số tuyến tính, giải tích số, nội suy/pha trộn góc–vector, lọc Kalman, hợp nhất hiệp phương sai (Covariance Intersection) và ghép cặp tối ưu (Bertsekas Forward Auction).
-
-Các nhóm chức năng chính (8 không gian tên toàn cục):
-- **`::linalg`**: Đại số tuyến tính — gồm không gian tên con `::linalg::Fraction` (phân số biên dịch `std::ratio` / `frac_wrapper` và thời điểm chạy `Fraction`, `eval`, `make`), `::linalg::Vector` (vector $M$ chiều tĩnh/động), `::linalg::Matrix` (ma trận $M \times N$ tĩnh/động, lõi khử Gauss `Gauss::Det`, `Gauss::Inv`, `Gauss::Solve` và giao diện `IMatrixOp` / `MatrixOps`) cùng hàm giải hệ tuyến tính `::linalg::solve` ($\mathbf{A}\mathbf{x} = \mathbf{b}$).
-- **`::geometry`**: Hình học góc & vector — chuẩn hóa góc vào $[0, 2\pi)$ (`wrapAngle2Pi`), tính góc giữa hai vector ổn định tỷ lệ theo công thức nửa góc Kahan (`tryAngleBetween`, `angleBetween`) và hiệu góc có dấu ngắn nhất (`shortestAngleDiff`).
-- **`::interpolation`**: Nội suy & pha trộn — pha trộn vector (`blendVector`, `blendVectors`), vô hướng (`blendScalar`), tốc độ không âm (`blendSpeed`), nội suy góc theo cung ngắn nhất (`lerpAngle`) và nội suy Hermite bậc ba (`smoothstep`).
-- **`::calculus`**: Giải tích số — bậc sai phân `DiffOrder`, đạo hàm (`derivative`, `derivativeAdaptive`), `gradient`, vi phân bậc nhất (`differential`), hướng giới hạn `LimitSide`, giới hạn số (`limit`) và tích phân Simpson 1/3 hợp thành (`integral`).
-- **`::series`**: Chuỗi & dãy số — tổng Sigma ($\sum$, `sigmaSum`), tích Pi ($\prod$, `productPi`) và tìm giá trị hữu hạn lớn nhất dưới ngưỡng (`maxFinite`).
-- **`::probability`**: Xác suất & mô hình Gaussian — `logLikelihood` rời rạc và lớp `Gaussian` đa biến (`Mahalanobis`, `compute`, `logLikelihood`).
-- **`::estimation`**: Ước lượng & hợp nhất trạng thái — hệ số khuếch đại Kalman (`kalmanGain`), hợp nhất hiệp phương sai $N$ nguồn (`covarianceIntersection`) và ngoại suy vận tốc không đổi (`cvExtrapolate`).
-- **`::optimization`**: Tối ưu hóa tổ hợp — cấu hình `AuctionConfig` và thuật toán đấu giá thuận Bertsekas (`forwardAuction`) cho bài toán ghép cặp cực tiểu chi phí.
----
-
-## Cấu trúc tệp & Yêu cầu biên dịch
-
-### 1. Macro cấu hình 
-- **Macro chế độ tĩnh/động** (`hmath.h` dòng 18–21): Mặc định, nếu không định nghĩa macro nào, cả `VECTOR_HMATH_STATIC` và `VECTOR_HMATH_DYNAMIC` đều được bật.
-  - **Cảnh báo quan trọng:** Nếu bạn chỉ định nghĩa `-DVECTOR_HMATH_STATIC` (tắt `VECTOR_HMATH_DYNAMIC`), thì `linalg::Vector<0>` (`vector_m`), `linalg::Matrix<0, 0>` (`matrix_mxn`), toàn bộ `IMatrixOp`, `MatrixOps` (`matrix_ops`), bản động `linalg::solve(...)`, **cả lớp `probability::Gaussian` (kể cả các hàm template tĩnh bên trong)** và bản động của `estimation::kalmanGain` / `estimation::covarianceIntersection` sẽ bị ẩn khỏi `hmath.h`; ngược lại, các hàm template tĩnh `linalg::solve<N>`, `estimation::kalmanGain<M, N>`, `estimation::covarianceIntersection<M>` và `estimation::cvExtrapolate` vẫn khả dụng. Ngoài ra `hmath.cpp` luôn tự động ép `#define VECTOR_HMATH_DYNAMIC` ở đầu tệp (`hmath.cpp` dòng 1–3). Do đó, hãy giữ cấu hình mặc định (bật cả hai macro) khi biên dịch cùng `hmath.cpp`.
-
-### 2. Lệnh biên dịch mẫu
-
-```bash
-# GCC / MinGW (Windows MSYS2 / Linux)
-g++ -std=gnu++17 -O2 -Wall -Wextra main.cpp hmath.cpp -o build/app.exe
-
-# GCC chế độ ISO C++17
-g++ -std=c++17 -D_USE_MATH_DEFINES -O2 -Wall -Wextra main.cpp hmath.cpp -o build/app.exe
-
-# MSVC (Developer Command Prompt)
-cl /std:c++17 /EHsc /O2 /D_USE_MATH_DEFINES main.cpp hmath.cpp /Fe:build\app.exe
-```
-
----
-
 ## Bảng tra cứu
-
-### Quy ước ký hiệu trong bảng (khi gọi từ tệp `.cpp` khác sau `#include "hmath.h"`)
-
-- **Phân số:** `q` là đối tượng kiểu `::linalg::Fraction::Fraction`.
-- **Vector:** `v`, `a`, `b`, `y0`, `y1`, `pos`, `vel`, `state`, `x`, `dx` là đối tượng kiểu `::linalg::Vector::Vector<M>` (`StaticVector<M>`) cho `[Tĩnh]` hoặc `::linalg::Vector::Vector<0>` (`vector_m`) cho `[Động]`; `s` là số thực `double`.
-- **Ma trận:** `A`, `B`, `H`, `M`, `S`, `P` là đối tượng kiểu `::linalg::Matrix::Matrix<M, N>` (`StaticMatrix<M, N>`) cho `[Tĩnh]` hoặc `::linalg::Matrix::Matrix<0, 0>` (`matrix_mxn`) cho `[Động]`; `ops` là đối tượng kiểu `::linalg::Matrix::MatrixOps` (alias `::linalg::Matrix::matrix_ops`).
-- **Xác suất:** `g` là đối tượng kiểu `::probability::Gaussian` (khởi tạo bằng `::probability::Gaussian g;` hoặc `::probability::Gaussian g(ops);`); `nu` là vector đổi mới $\boldsymbol{\nu}$; `S` là ma trận hiệp phương sai $\mathbf{S}$.
-- **Giải tích & Tiện ích:** `f`, `p` là hàm / lambda trả về `double`; `os` là luồng `std::ostream` (như `std::cout`).
-- **Nhãn chế độ:** `[Tĩnh]` áp dụng cho container cỡ cố định ($M, N > 0$), `[Động]` áp dụng cho container cỡ động (`Vector<0>`, `Matrix<0, 0>`), `[Tĩnh & Động]` hỗ trợ cả hai.
-- **Độ phức tạp:** $T_f$, $T_p$ là thời gian của một lần gọi hàm/lambda `f` hoặc `p`; với các thuật toán STL trên dải `[first, last)` hoặc `ilist`, $n$ là số phần tử của dải.
 
 | STT | Vị trí | Cách gọi | Tên công thức | Công thức | Độ phức tạp thời gian |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -228,7 +184,7 @@ cl /std:c++17 /EHsc /O2 /D_USE_MATH_DEFINES main.cpp hmath.cpp /Fe:build\app.exe
 
 ---
 
-## Ví dụ sử dụng nhanh từ tệp `.cpp`
+## Ví dụ 
 
 Tạo tệp `main.cpp` cùng thư mục với `hmath.h` và `hmath.cpp`:
 
@@ -289,29 +245,4 @@ int main() {
 }
 ```
 
-Biên dịch
-```bash
-g++ -std=gnu++17 -O2 main.cpp hmath.cpp -o build/demo.exe
-```
-
 ---
-
-## Các lưu ý số học & Hợp đồng API quan trọng
-
-1. **Hàm `linalg::Matrix::Gauss::*` ghi đè dữ liệu tại chỗ:** `linalg::Matrix::Gauss::Det(a, n)`, `linalg::Matrix::Gauss::Inv(a, inv, n)` và `linalg::Matrix::Gauss::Solve(mat, rhs, sol, n)` trực tiếp biến đổi mảng `a`/`mat`/`rhs` truyền vào (`hmath.cpp:102-216`). Hãy dùng `linalg::Matrix::Matrix::determinant()`, `linalg::Matrix::Matrix::inverse()` hoặc `linalg::solve()` nếu cần bảo toàn dữ liệu gốc.
-2. **Ngưỡng `linalg::Matrix::MatrixOps::logDet2PiS` khác với mô tả `max` thông thường:** Cả bản tĩnh (`hmath.h:1901`) và bản động (`hmath.cpp:389`) chỉ thay $\det(\mathbf{S})$ bằng $10^{-12}$ khi $\det(\mathbf{S}) \le 0$ hoặc không hữu hạn. Nếu $0 < \det(\mathbf{S}) < 10^{-12}$, giá trị $\det(\mathbf{S})$ vẫn được giữ nguyên (không kẹp lên $10^{-12}$).
-3. **Khác biệt xử lý lỗi giữa `[Tĩnh]` và `[Động]`:**
-   - **`[Tĩnh]`** ưu tiên `noexcept` và kiểm tra tại biên dịch (`static_assert` khi ma trận không vuông cho `trace`, `determinant`, `inverse`, `identity`, `diag`); `operator[]`/`()` không kiểm biên; `estimation::covarianceIntersection` trả `{zero(), zero()}` khi sai cỡ danh sách (`hmath.h:3067-3070`).
-   - **`[Động]`** kiểm tra lúc chạy: `linalg::Vector::Vector<0>::at`/`[]`/`()` và `linalg::Matrix::Matrix<0, 0>::at`/`()` ném `std::out_of_range`; sai kích thước trong phép toán đại số, `interpolation::blendVector(s)`, `geometry::tryAngleBetween`, `calculus::gradient`, `estimation::cvExtrapolate`, `probability::Gaussian::Mahalanobis`, `estimation::kalmanGain`, `estimation::covarianceIntersection` hoặc truyền kích thước âm vào constructor đều ném `std::invalid_argument`.
-4. **Hành vi đặc thù của `linalg::Matrix::Matrix<0, 0>::resize` và `linalg::Matrix::Matrix<0, 0>::zero`:**
-   - `linalg::Matrix::Matrix<0, 0>::resize(r, c, val)` gọi `data.assign(r * c, val)` (`hmath.cpp:239`), **ghi đè toàn bộ phần tử hiện có** thành `val` (khác với `linalg::Vector::Vector<0>::resize` giữ lại dữ liệu cũ).
-   - `linalg::Matrix::Matrix<0, 0>::zero(r, 0)` tạo ma trận **vuông $r \times r$**, không phải ma trận $r \times 0$ (`hmath.cpp:365`: `c ? c : r`).
-5. **Chia cho `0` trả `NaN`, không ném ngoại lệ:** `linalg::Fraction::Fraction::val()`, `linalg::Fraction::eval()`, `linalg::Vector::Vector::operator/` (`/=`) và `linalg::Matrix::Matrix::operator/` (`/=`) trả `std::numeric_limits<double>::quiet_NaN()` khi mẫu hoặc vô hướng bằng `0.0`.
-6. **Chú ý cho `linalg::Vector::Vector::norm()`:** Được tính bằng `std::sqrt(dot(*this))` không co giãn tỷ lệ, có thể tràn trên (`overflow`) với thành phần cỡ $> 10^{154}$ hoặc tràn dưới (`underflow`) với thành phần cỡ $< 10^{-154}$ (ngược lại, `geometry::tryAngleBetween` / `geometry::angleBetween` đã chuẩn hóa theo $\|\cdot\|_\infty$ nên an toàn tỷ lệ).
-7. **Điều kiện hội tụ tối thiểu của `calculus::limit`:** Vòng lặp kiểm tra điều kiện ổn định chỉ kích hoạt từ bước $k \ge 3$ (`hmath.h:2607`: `if (k >= 3 && stableCount >= 2)`). Do đó, hàm yêu cầu `maxSteps >= 4`; nếu truyền `maxSteps <= 3`, hàm luôn trả `NaN` dù giới hạn tồn tại.
-8. **Chú ý cho `probability::Gaussian` và `estimation::covarianceIntersection`:**
-   - `probability::Gaussian::Mahalanobis(nu, S)` trả **bình phương** khoảng cách $d^2 = \boldsymbol{\nu}^\top \mathbf{S}^{-1}\boldsymbol{\nu}$ (không lấy căn bậc hai) và chỉ kiểm tra khả nghịch của $\mathbf{S}$, không kiểm tra tính xác định dương (nếu $\mathbf{S}$ bất định, $d^2$ có thể âm).
-   - `estimation::covarianceIntersection(omegas, xs, Ps)` **không tự kiểm tra** ràng buộc lồi $\omega_i \ge 0$ và $\sum \omega_i = 1$ — người gọi phải đảm bảo trọng số hợp lệ. Vector $\hat{\mathbf{x}}_{\mathrm{fused}}$ được tính từ $\mathbf{P}_{\mathrm{raw}}$ trước bước đối xứng hóa $\mathbf{P}_{\mathrm{fused}} = \frac{1}{2}(\mathbf{P}_{\mathrm{raw}} + \mathbf{P}_{\mathrm{raw}}^\top)$. Ngoài ra, kiểm tra suy biến dựa vào `determinant() == 0.0` (`hmath.h:3087, 3095`; `hmath.cpp:501, 509`): với ma trận nhiều chiều có định thức **tràn trên (`overflow`)** hoặc **tràn dưới (`underflow`)** khỏi dải `double`, `Gauss::Det` trả `0.0` (`hmath.cpp:127`) nên hàm sẽ tự động chuyển về `fallback()` tổ hợp tuyến tính dù ma trận thực tế vẫn khả nghịch.
-   - `probability::Gaussian::logLikelihood(nu, S)` bản động trả $-\infty$ ngay khi $d^2$ không hữu hạn (`hmath.cpp:447`), trong khi bản tĩnh tính trực tiếp `-0.5 * Mahalanobis(nu, S) - 0.5 * m_ops.logDet2PiS(S)` (`hmath.h:2997`).
-9. **Chú ý cho `optimization::forwardAuction`:** Dựa trên thuật toán đấu giá thuận Bertsekas với bước tăng giá $\varepsilon = \frac{\varepsilon_{\mathrm{num}}}{N + 1}$. Sai số tối ưu lý thuyết khi hội tụ tự nhiên bị chặn bởi $N\varepsilon$, nhưng vòng lặp dừng cứng tại `config.maxIterations` (mặc định `100`); với bài toán cỡ lớn hoặc $\varepsilon$ nhỏ, cần tăng `maxIterations`. Vì mức cơ sở không gán là `0.0`, thuật toán tối ưu hóa lợi ích ghép cặp bán phần (không bắt buộc ghép đủ tối đa nếu chênh lệch chi phí vượt `costOffset`). Trả vector rỗng `{}` nếu `costMatrix` rỗng/không đều hàng; trả vector toàn `-1` nếu cấu hình không hợp lệ hoặc không có chi phí hữu hạn nào nhỏ hơn `costInf`.
-10. **An toàn đa luồng (Thread Safety):** Mọi hàm tự do và phương thức `const` đều không dùng trạng thái toàn cục có thể ghi (an toàn khi nhiều luồng đọc đồng thời trên dữ liệu bất biến). Không an toàn khi ghi đồng thời lên cùng một đối tượng `linalg::Vector::Vector`, `linalg::Matrix::Matrix` hoặc vùng nhớ truyền vào `linalg::Matrix::Gauss::*` nếu không có cơ chế khóa bên ngoài.
